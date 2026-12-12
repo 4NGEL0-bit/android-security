@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android Security — Lab Reports</title>
+<meta name="description" content="Three Android security applications in Kotlin — encrypted storage, hardware-backed cryptography, biometric authentication and input hardening. Lab reports and source. By G.M.I.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#0e0f13; --panel:#16181f; --panel2:#1c1f29; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.15);
+  --ink:#eef1f6; --muted:#98a0b0; --faint:#5b6372;
+  --orange:#ff9800; --violet:#a78bfa; --teal:#40e0d0; --ok:#4ade80;
+  --radius:14px;
+}
+:root[data-theme="light"]{
+  --bg:#f3f1ea; --panel:#ffffff; --panel2:#f7f5ef; --line:rgba(20,20,28,.12); --line2:rgba(20,20,28,.2);
+  --ink:#1a1c22; --muted:#596173; --faint:#8b93a2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px 72px}
+
+/* topbar */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:13px;padding:14px 22px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .mk{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;
+  color:#0e0f13;background:linear-gradient(135deg,var(--orange),var(--violet) 55%,var(--teal));box-shadow:0 4px 16px rgba(167,139,250,.28)}
+.top h1{font-size:15px;font-weight:700;letter-spacing:.3px}
+.top .sub{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin-top:1px}
+.top .sp{flex:1}
+.tbtn{border:1px solid var(--line2);background:var(--panel);color:var(--ink);width:38px;height:36px;border-radius:10px;cursor:pointer;font-size:15px}
+.tbtn:hover{border-color:var(--ink)}
+
+/* hero */
+.hero{padding:46px 0 18px;border-bottom:1px dashed var(--line);margin-bottom:34px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
+.kicker .pip{width:7px;height:7px;border-radius:2px;background:var(--ok)}
+.hero h2{font-size:clamp(30px,5.5vw,52px);line-height:1.04;font-weight:800;letter-spacing:-1px;margin-bottom:16px}
+.hero h2 .tint1{color:var(--orange)}.hero h2 .tint2{color:var(--violet)}.hero h2 .tint3{color:var(--teal)}
+.hero p{color:var(--muted);max-width:640px;font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.meta span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px}
+
+/* case files */
+.caseh{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin:0 2px 14px}
+.cases{display:flex;flex-direction:column;gap:16px}
+.case{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:start;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px 22px 20px;overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
+.case::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+.case:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ac) 55%,var(--line));box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.case .no{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ac);padding-top:3px;min-width:58px}
+.case .no .big{display:block;font-size:30px;font-weight:700;line-height:1;color:var(--ink);margin-top:3px}
+.case .body h3{font-size:19px;font-weight:700;margin-bottom:5px}
+.case .body .desc{color:var(--muted);font-size:14px;max-width:48ch;margin-bottom:13px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tags .t{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.3px;color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--ac) 40%,var(--line));background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:20px;padding:3px 10px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;min-width:150px}
+.stamp{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5px;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);
+  border-radius:6px;padding:5px 9px;text-align:center;transform:rotate(-2deg)}
+.acts{display:flex;flex-direction:column;gap:8px;width:100%}
+.acts a{font-size:13px;font-weight:600;text-align:center;border-radius:9px;padding:9px 14px;transition:.18s;border:1px solid var(--line2)}
+.acts a.open{background:var(--ac);color:#0e0f13;border-color:transparent}
+.acts a.open:hover{filter:brightness(1.08)}
+.acts a.src{color:var(--muted)}
+.acts a.src:hover{color:var(--ink);border-color:var(--ink)}
+.classtag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:1.5px;color:var(--faint);margin-top:2px}
+
+footer{margin-top:44px;padding-top:22px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--faint);font-size:12.5px}
+footer .sig{font-weight:700;color:var(--muted);letter-spacing:1px}
+
+@media(max-width:720px){
+  .case{grid-template-columns:1fr;gap:14px}
+  .case .no{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .case .no .big{margin-top:0}
+  .side{align-items:stretch;min-width:0}
+  .stamp{align-self:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="mk">GMI</div>
+  <div><h1>Android Security</h1><div class="sub">Lab Reports</div></div>
+  <div class="sp"></div>
+  <button class="tbtn" id="theme" aria-label="Toggle theme">◐</button>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker"><span class="pip"></span> Android · Kotlin · Security Engineering</div>
+    <h2>Three <span class="tint1">secure</span> apps,<br>built and <span class="tint2">documented</span> <span class="tint3">end&#8209;to&#8209;end</span>.</h2>
+    <p>A set of Android applications exploring mobile security engineering — encrypted storage,
+       hardware-backed cryptography, biometric authentication and input hardening. Each app ships
+       with source and a full lab report. More Android work lands here over time.</p>
+    <div class="meta">
+      <span>Kotlin</span><span>compileSdk 35</span><span>MVVM</span><span>3 case files</span><span>Lab project · no real data</span>
+    </div>
+  </section>
+
+  <div class="caseh">// Case files</div>
+  <div class="cases">
+
+    <article class="case" style="--ac:var(--orange)">
+      <div class="no">CASE<span class="big">01</span></div>
+      <div class="body">
+        <h3>MyHealth Vault</h3>
+        <div class="desc">Personal health-record keeper with encrypted storage at rest and scheduled reminders.</div>
+        <div class="tags"><span class="t">EncryptedSharedPreferences</span><span class="t">WorkManager</span><span class="t">Lifecycle / ViewModel</span></div>
+        <span class="classtag">CLASSIFICATION · LAB</span>
+      </div>
+      <div class="side">
+        <div class="stamp">&#10004; REPORT COMPLETE<br>10 JAN 2026</div>
+        <div class="acts">
+          <a class="open" href="MyHealthVault/report.html">Open report</a>
+          <a class="src" href="https://github.com/4NGEL0-bit/android-security/tree/main/MyHealthVault">Source</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" style="--ac:var(--violet)">
+      <div class="no">CASE<span class="big">02</span></div>
+      <div class="body">
+        <h3>SecureMessenger</h3>
+        <div class="desc">Messaging client built around client-side cryptography and device-bound keys.</div>
+        <div class="tags"><span class="t">Keystore AES-256-GCM</span><span class="t">Biometric</span><span class="t">Root detection</span><span class="t">Firebase Auth + Firestore</span></div>
+        <span class="classtag">CLASSIFICATION · LAB</span>
+      </div>
+      <div class="side">
+        <div class="stamp">&#10004; REPORT COMPLETE<br>03 JAN 2026</div>
+        <div class="acts">
+          <a class="open" href="SecureMessenger/report.html">Open report</a>
+          <a class="src" href="https://github.com/4NGEL0-bit/android-security/tree/main/SecureMessenger">Source</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" style="--ac:var(--teal)">
+      <div class="no">CASE<span class="big">03</span></div>
+      <div class="body">
+        <h3>Secure Notes Lite</h3>
+        <div class="desc">Notes application focused on a clean, validated persistence layer.</div>
+        <div class="tags"><span class="t">Room</span><span class="t">Input validation</span><span class="t">RecyclerView</span></div>
+        <span class="classtag">CLASSIFICATION · LAB</span>
+      </div>
+      <div class="side">
+        <div class="stamp">&#10004; REPORT COMPLETE<br>03 JAN 2026</div>
+        <div class="acts">
+          <a class="open" href="SecureNotesLite/report.html">Open report</a>
+          <a class="src" href="https://github.com/4NGEL0-bit/android-security/tree/main/SecureNotesLite">Source</a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <footer>
+    <span class="sig">G.M.I</span>
+    <span>Android Security Lab · MIT License</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  try{var s=localStorage.getItem('as-theme'); if(s) root.setAttribute('data-theme',s);}catch(e){}
+  btn.addEventListener('click',function(){
+    var n=root.getAttribute('data-theme')==='light'?'dark':'light';
+    root.setAttribute('data-theme',n);
+    try{localStorage.setItem('as-theme',n);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

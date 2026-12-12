@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyHealth Vault - Android Security Lab Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #1c0f06;
+            min-height: 100vh;
+            color: #e4e4e4;
+            line-height: 1.7;
+        }
+        .particles { display: none !important; }
+        .gmi-topbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(18,11,4,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,152,0,.20)}
+        .gmi-topbar .mk{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#1c0f06;background:#ff9800;font-size:12px}
+        .gmi-topbar .ti{display:flex;flex-direction:column;line-height:1.15}
+        .gmi-topbar .ti b{font-size:14px;color:#fff;font-weight:700}
+        .gmi-topbar .ti span{font-size:10.5px;color:#b9a898;letter-spacing:.6px;text-transform:uppercase}
+        .gmi-topbar .sp{flex:1}
+        .gmi-topbar .done{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#ff9800;border:1px solid rgba(255,152,0,.45);border-radius:6px;padding:5px 11px;letter-spacing:.5px;white-space:nowrap}
+        .gmi-topbar a.idx{color:#e9ddd0;text-decoration:none;font-size:12.5px;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:6px 12px;transition:.2s}
+        .gmi-topbar a.idx:hover{border-color:#ff9800;color:#fff}
+        @media(max-width:640px){.gmi-topbar .done{display:none}}
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 50%;
+            animation: floatParticle 20s infinite;
+        }
+        
+        .particle:nth-child(1) { width: 80px; height: 80px; left: 5%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; left: 20%; animation-delay: 4s; }
+        .particle:nth-child(3) { width: 100px; height: 100px; left: 40%; animation-delay: 8s; }
+        .particle:nth-child(4) { width: 50px; height: 50px; left: 60%; animation-delay: 12s; }
+        .particle:nth-child(5) { width: 90px; height: 90px; left: 80%; animation-delay: 16s; }
+        .particle:nth-child(6) { width: 70px; height: 70px; left: 90%; animation-delay: 6s; }
+        
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 60px 20px;
+            margin-bottom: 40px;
+        }
+        
+        .header-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF9800, #FF5722, #F57C00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 0 0 60px rgba(255, 152, 0, 0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 1.3em;
+            color: #888;
+            margin-bottom: 25px;
+        }
+        
+        .header .difficulty-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            border-radius: 20px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .header .author-badge {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(255, 152, 0, 0.1);
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            border-radius: 50px;
+            color: #FF9800;
+            font-weight: 600;
+        }
+        
+        .header .date-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 152, 0, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: 800;
+            color: #FF9800;
+        }
+        
+        .stat-card .label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: rgba(26, 10, 0, 0.9);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+        }
+        
+        .nav-tab {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            color: #888;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255, 152, 0, 0.1);
+            border-color: rgba(255, 152, 0, 0.3);
+            color: #FF9800;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: #1a0a00;
+            border-color: transparent;
+        }
+        
+        /* Section */
+        .section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .section-subtitle {
+            color: #888;
+            font-size: 0.95em;
+        }
+        
+        /* Content Blocks */
+        .content-block {
+            margin-bottom: 30px;
+        }
+        
+        .content-block h3 {
+            color: #FF9800;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .content-block p {
+            color: #b0b0b0;
+            margin-bottom: 15px;
+        }
+        
+        /* Code Block */
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .annotation { color: #FF9800; }
+        .code-block .number { color: #79c0ff; }
+        
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            border-color: rgba(255, 152, 0, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .feature-card .feature-icon {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        
+        .feature-card p {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        /* Architecture Diagram */
+        .architecture-diagram {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .arch-layer {
+            background: rgba(255, 152, 0, 0.1);
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .arch-layer:last-child {
+            margin-bottom: 0;
+        }
+        
+        .arch-layer-title {
+            color: #FF9800;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .arch-layer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .arch-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #b0b0b0;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid #FF9800;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 25px;
+            margin: 20px 0;
+        }
+        
+        .info-box.security {
+            background: rgba(76, 175, 80, 0.1);
+            border-left-color: #4CAF50;
+        }
+        
+        .info-box.success {
+            background: rgba(40, 167, 69, 0.1);
+            border-left-color: #28a745;
+        }
+        
+        .info-box.danger {
+            background: rgba(244, 67, 54, 0.1);
+            border-left-color: #F44336;
+        }
+        
+        .info-box.warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #FFC107;
+        }
+        
+        .info-box h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-box p {
+            color: #b0b0b0;
+            margin: 0;
+        }
+        
+        /* Table */
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .styled-table thead {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+        }
+        
+        .styled-table th {
+            color: #1a0a00;
+            font-weight: 700;
+            padding: 15px 20px;
+            text-align: left;
+        }
+        
+        .styled-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #b0b0b0;
+        }
+        
+        .styled-table tbody tr {
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+        
+        .styled-table tbody tr:hover {
+            background: rgba(255, 152, 0, 0.05);
+        }
+        
+        .styled-table code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: #FF9800;
+        }
+        
+        /* Security Shield */
+        .security-shield {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(245, 124, 0, 0.05));
+            border: 2px solid rgba(255, 152, 0, 0.3);
+            border-radius: 20px;
+            margin: 30px 0;
+        }
+        
+        .shield-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .shield-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #FF9800;
+            margin-bottom: 10px;
+        }
+        
+        .shield-subtitle {
+            color: #888;
+        }
+        
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #b0b0b0;
+        }
+        
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+        
+        .checklist .check-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a0a00;
+            font-size: 0.8em;
+            flex-shrink: 0;
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .badge.success {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        
+        .badge.security {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+        
+        .badge.warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #FFC107;
+        }
+        
+        .badge.danger {
+            background: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+        }
+        
+        .badge.info {
+            background: rgba(255, 152, 0, 0.2);
+            color: #FF9800;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #FF9800, #F57C00);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 25px;
+            width: 16px;
+            height: 16px;
+            background: #FF9800;
+            border-radius: 50%;
+            border: 3px solid #1a0a00;
+        }
+        
+        .timeline-item.error::before {
+            background: #F44336;
+        }
+        
+        .timeline-item.success::before {
+            background: #4CAF50;
+        }
+        
+        .timeline-item h4 {
+            color: #FF9800;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-item.error h4 {
+            color: #F44336;
+        }
+        
+        .timeline-item.success h4 {
+            color: #4CAF50;
+        }
+        
+        .timeline-item p {
+            color: #888;
+            font-size: 0.95em;
+        }
+        
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 140px;
+        }
+        
+        .flow-step .step-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .flow-step .step-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .flow-step .step-desc {
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+        
+        .flow-arrow {
+            color: #FF9800;
+            font-size: 1.5em;
+        }
+        
+        /* Encryption Visual */
+        .encryption-demo {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .encryption-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .data-box {
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+        }
+        
+        .data-box.plain {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.4);
+            color: #F44336;
+        }
+        
+        .data-box.encrypted {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            color: #4CAF50;
+        }
+        
+        .encryption-arrow {
+            font-size: 2em;
+            color: #FF9800;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 40px;
+        }
+        
+        .footer .checkmark {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .footer h3 {
+            color: #FF9800;
+            margin-bottom: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .stats-dashboard { grid-template-columns: repeat(2, 1fr); }
+            .feature-grid { grid-template-columns: 1fr; }
+            .nav-tabs { border-radius: 20px; }
+            .nav-tab { padding: 10px 15px; font-size: 0.85em; }
+            .section { padding: 25px; }
+            .flow-diagram { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+            .encryption-row { flex-direction: column; }
+            .encryption-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="gmi-topbar">
+  <div class="mk">GMI</div>
+  <div class="ti"><b>MyHealth Vault</b><span>Android Security Lab Report</span></div>
+  <div class="sp"></div>
+  <div class="done">&#10004; REPORT COMPLETE — 10 JAN 2026</div>
+  <a class="idx" href="../index.html">&#8617; Index</a>
+</div>
+<div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-icon">🏥</div>
+            <div class="difficulty-badge">⭐⭐ Intermediate Level - Difficulty: 2/3</div>
+            <h1>MyHealth Vault</h1>
+            <p class="subtitle">Encrypted Personal Health Tracker</p>
+            <div class="author-badge">👤 G.M.I</div>
+            <div class="date-badge">📅 December 2025 | EIDIA School - Université EUROMED de Fès</div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-dashboard">
+            <div class="stat-card">
+                <div class="icon">🔐</div>
+                <div class="number">AES-256</div>
+                <div class="label">Encryption</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📁</div>
+                <div class="number">21</div>
+                <div class="label">Files Created</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🛡️</div>
+                <div class="number">4</div>
+                <div class="label">Security Features</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⏰</div>
+                <div class="number">1hr</div>
+                <div class="label">Reminder Interval</div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <div class="nav-tab active" onclick="showSection('overview')">📋 Overview</div>
+            <div class="nav-tab" onclick="showSection('architecture')">🏗️ Architecture</div>
+            <div class="nav-tab" onclick="showSection('features')">⚙️ Features</div>
+            <div class="nav-tab" onclick="showSection('security')">🔒 Security</div>
+            <div class="nav-tab" onclick="showSection('challenges')">🐛 Challenges</div>
+            <div class="nav-tab" onclick="showSection('code')">💻 Code</div>
+            <div class="nav-tab" onclick="showSection('conclusion')">🏆 Conclusion</div>
+        </nav>
+
+        <!-- Overview Section -->
+        <section class="section active" id="overview">
+            <div class="section-header">
+                <div class="section-icon">📋</div>
+                <div>
+                    <h2 class="section-title">Project Overview</h2>
+                    <p class="section-subtitle">Building an encrypted health tracking application</p>
+                </div>
+            </div>
+            
+            <div class="content-block">
+                <p>MyHealth Vault is a personal health tracker that handles <strong>sensitive data</strong> including weight, blood type, and age. Unlike standard storage methods that are readable by anyone with root access, this app encrypts all data "at rest" using <strong>AES-256 encryption</strong> through Android's EncryptedSharedPreferences.</p>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🔐</div>
+                <div class="shield-title">Data Encrypted at Rest</div>
+                <div class="shield-subtitle">Even if hackers steal the device data, they cannot read it</div>
+            </div>
+
+            <div class="content-block">
+                <h3>🎯 Project Goals</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-icon">👤</div>
+                        <div class="step-title">User Profile</div>
+                        <div class="step-desc">Name, Age, Weight</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🔐</div>
+                        <div class="step-title">Encrypt</div>
+                        <div class="step-desc">AES-256 GCM</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">💾</div>
+                        <div class="step-title">Store</div>
+                        <div class="step-desc">Secure Prefs</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🛡️</div>
+                        <div class="step-title">Protected</div>
+                        <div class="step-desc">Unreadable</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📱 App Screens</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h4>Dashboard</h4>
+                        <p>Displays user stats (masked by default), hydration progress bar, water intake counter, and quick actions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👤</div>
+                        <h4>Profile Editor</h4>
+                        <p>Input fields for name, age, weight, blood type, and daily water goal with full validation.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💧</div>
+                        <h4>Hydration Tracker</h4>
+                        <p>Track daily water intake with increment/reset buttons and visual progress toward goal.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔔</div>
+                        <h4>Background Reminders</h4>
+                        <p>WorkManager-powered notifications reminding users to drink water every hour.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section class="section" id="architecture">
+            <div class="section-header">
+                <div class="section-icon">🏗️</div>
+                <div>
+                    <h2 class="section-title">Project Architecture</h2>
+                    <p class="section-subtitle">Clean, modular, security-focused structure</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📁 Package Structure</h3>
+                <div class="architecture-diagram">
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🔐 core (Security Module)</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">SecurityManager.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">💾 data.model</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">UserProfile.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">📂 data.prefs</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">UserProfileManager.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">⏰ service (Background Work)</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">HydrationReminderWorker.kt</div>
+                            <div class="arch-item">HydrationScheduler.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">📊 ui.dashboard</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">DashboardActivity.kt</div>
+                            <div class="arch-item">DashboardViewModel.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">👤 ui.profile</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">ProfileActivity.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">📱 Root Package</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">MyApp.kt</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>💡 Why This Architecture?</h4>
+                <p><strong>SecurityManager</strong> is isolated in the <code>core</code> package. The UI layer doesn't need to know HOW encryption works—it just asks the manager to "save" or "get" data. This separation of concerns makes the code more secure and maintainable.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>🔄 Data Flow</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-icon">👆</div>
+                        <div class="step-title">UI Layer</div>
+                        <div class="step-desc">Activities</div>
+                    </div>
+                    <div class="flow-arrow">↔</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🧠</div>
+                        <div class="step-title">ViewModel</div>
+                        <div class="step-desc">Logic</div>
+                    </div>
+                    <div class="flow-arrow">↔</div>
+                    <div class="flow-step">
+                        <div class="step-icon">📋</div>
+                        <div class="step-title">Manager</div>
+                        <div class="step-desc">Data Ops</div>
+                    </div>
+                    <div class="flow-arrow">↔</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🔐</div>
+                        <div class="step-title">Encrypted</div>
+                        <div class="step-desc">Storage</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="section" id="features">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <div>
+                    <h2 class="section-title">App Features</h2>
+                    <p class="section-subtitle">Complete functionality with security in mind</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>👤 User Profile Management</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Validation</th>
+                            <th>Storage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Name</td>
+                            <td>Cannot be empty</td>
+                            <td><span class="badge security">Encrypted</span></td>
+                        </tr>
+                        <tr>
+                            <td>Age</td>
+                            <td>Valid number (1-150)</td>
+                            <td><span class="badge security">Encrypted</span></td>
+                        </tr>
+                        <tr>
+                            <td>Weight</td>
+                            <td>Positive number</td>
+                            <td><span class="badge security">Encrypted</span></td>
+                        </tr>
+                        <tr>
+                            <td>Blood Type</td>
+                            <td>Dropdown selection</td>
+                            <td><span class="badge security">Encrypted</span></td>
+                        </tr>
+                        <tr>
+                            <td>Water Goal</td>
+                            <td>SeekBar (1-15 cups)</td>
+                            <td><span class="badge security">Encrypted</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-block">
+                <h3>💧 Hydration Tracker</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h4>Progress Tracking</h4>
+                        <p>Visual progress bar showing percentage toward daily goal with real-time updates.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">➕</div>
+                        <h4>Increment Counter</h4>
+                        <p>Tap "Drink Water" button to log each water intake with instant feedback.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔄</div>
+                        <h4>Auto Daily Reset</h4>
+                        <p>Counter automatically resets at the start of each new day.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💾</div>
+                        <h4>Persistent Data</h4>
+                        <p>Hydration data saved even when app is closed or device restarts.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔔 Background Reminders</h3>
+                <div class="info-box">
+                    <h4>⏰ WorkManager Implementation</h4>
+                    <p>Using Android's WorkManager API for reliable background task scheduling:<br><br>
+                    • <strong>Periodic reminders</strong> every 1 hour<br>
+                    • <strong>Survives app closure</strong> and device reboots<br>
+                    • <strong>Battery efficient</strong> scheduling<br>
+                    • <strong>Notification channel</strong> for Android 8.0+</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security Section -->
+        <section class="section" id="security">
+            <div class="section-header">
+                <div class="section-icon">🔒</div>
+                <div>
+                    <h2 class="section-title">Security Implementation</h2>
+                    <p class="section-subtitle">Military-grade encryption for health data</p>
+                </div>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🛡️</div>
+                <div class="shield-title">4 Security Controls Implemented</div>
+                <div class="shield-subtitle">Defense in depth approach</div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 A. Encrypted Storage (Core Requirement)</h3>
+                <p>All sensitive data is encrypted using AES-256-GCM via EncryptedSharedPreferences.</p>
+                
+                <div class="encryption-demo">
+                    <h4 style="color: #FF9800; margin-bottom: 20px;">How Encryption Works</h4>
+                    <div class="encryption-row">
+                        <div class="data-box plain">
+                            {"name":"John","age":25,"weight":70}
+                        </div>
+                        <div class="encryption-arrow">🔐→</div>
+                        <div class="data-box encrypted">
+                            AQIDAHhZ3x8K...7bF9mNcE=
+                        </div>
+                    </div>
+                    <p style="color: #888; margin-top: 15px; font-size: 0.9em;">Plain text → AES-256-GCM Encryption → Unreadable ciphertext</p>
+                </div>
+
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">object</span> <span class="function">SecurityManager</span> {
+
+    <span class="keyword">fun</span> <span class="function">getEncryptedPrefs</span>(context: Context): SharedPreferences {
+        <span class="keyword">val</span> masterKey = MasterKey.<span class="function">Builder</span>(context)
+            .<span class="function">setKeyScheme</span>(MasterKey.KeyScheme.<span class="annotation">AES256_GCM</span>)
+            .<span class="function">build</span>()
+
+        <span class="keyword">return</span> EncryptedSharedPreferences.<span class="function">create</span>(
+            context,
+            <span class="string">"secure_health_prefs"</span>,
+            masterKey,
+            <span class="annotation">AES256_SIV</span>,  <span class="comment">// Key encryption</span>
+            <span class="annotation">AES256_GCM</span>   <span class="comment">// Value encryption</span>
+        )
+    }
+}
+                    </code>
+                </div>
+
+                <div class="info-box security">
+                    <h4>✅ Verification</h4>
+                    <p>If you inspect <code>/data/data/com.student.healthvault/shared_prefs/secure_health_prefs.xml</code>, the content will be encrypted gibberish—completely unreadable!</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 B. Visual Privacy (Data Masking)</h3>
+                <p>Sensitive information is masked by default on the dashboard.</p>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🙈</div>
+                        <h4>Masked View (Default)</h4>
+                        <p>Age: *** years<br>Weight: *** kg<br>Blood Type: ***</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👁️</div>
+                        <h4>Revealed View (Toggle)</h4>
+                        <p>Age: 25 years<br>Weight: 70 kg<br>Blood Type: A+</p>
+                    </div>
+                </div>
+
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">private fun</span> <span class="function">updateSensitiveData</span>(isVisible: Boolean) {
+    <span class="keyword">if</span> (isVisible) {
+        <span class="comment">// 🔓 Show actual data</span>
+        textViewAge.text = <span class="string">"Age: ${profile.age} years"</span>
+        textViewWeight.text = <span class="string">"Weight: ${profile.weight} kg"</span>
+    } <span class="keyword">else</span> {
+        <span class="comment">// 🔒 SECURITY: Mask sensitive data</span>
+        textViewAge.text = <span class="string">"Age: *** years"</span>
+        textViewWeight.text = <span class="string">"Weight: *** kg"</span>
+    }
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 C. Component Lockdown</h3>
+                <p>Background service and internal activities are protected from external access.</p>
+                
+                <div class="code-block" data-lang="xml">
+                    <code>
+<span class="comment">&lt;!-- 🔒 Profile Activity - PRIVATE --&gt;</span>
+&lt;activity
+    android:name=".ui.profile.ProfileActivity"
+    android:exported="<span class="annotation">false</span>" /&gt;
+
+<span class="comment">&lt;!-- External apps CANNOT launch this activity! --&gt;</span>
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 D. Screen Protection</h3>
+                <p>Screenshots are disabled and app is hidden in Recent Apps.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="comment">// 🔒 SECURITY: Prevent screenshots and hide from recent apps</span>
+window.<span class="function">setFlags</span>(
+    WindowManager.LayoutParams.<span class="annotation">FLAG_SECURE</span>,
+    WindowManager.LayoutParams.<span class="annotation">FLAG_SECURE</span>
+)
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>✅ Security Checklist</h3>
+                <ul class="checklist">
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>EncryptedSharedPreferences with AES-256-GCM</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>MasterKey with AES256_GCM key scheme</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>Sensitive data masked by default</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>Toggle visibility with eye icon</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>FLAG_SECURE on all activities</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>android:exported="false" for internal activities</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>Input validation on all fields</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>android:allowBackup="false" in manifest</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Challenges Section -->
+        <section class="section" id="challenges">
+            <div class="section-header">
+                <div class="section-icon">🐛</div>
+                <div>
+                    <h2 class="section-title">Challenges & Solutions</h2>
+                    <p class="section-subtitle">Problems we faced and how we fixed them</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <p>During the development of this project, we encountered several technical challenges. Here's a timeline of the issues and their solutions:</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item error">
+                    <h4>❌ Unresolved Reference: viewModels</h4>
+                    <p>The <code>by viewModels()</code> delegate was not recognized in DashboardActivity.kt, showing "Unresolved reference" error.</p>
+                    <div class="code-block" data-lang="error">
+                        <code>
+<span class="comment">// This caused the error:</span>
+<span class="keyword">private val</span> viewModel: DashboardViewModel <span class="function">by viewModels</span>()
+<span class="comment">                                           ^^^^^^^^^^^</span>
+<span class="comment">                                           Unresolved reference</span>
+                        </code>
+                    </div>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Use ViewModelProvider</h4>
+                    <p>Replaced the delegate with explicit ViewModelProvider initialization.</p>
+                    <div class="code-block" data-lang="kotlin">
+                        <code>
+<span class="comment">// Fixed version:</span>
+<span class="keyword">private lateinit var</span> viewModel: DashboardViewModel
+
+<span class="keyword">override fun</span> <span class="function">onCreate</span>(...) {
+    viewModel = ViewModelProvider(<span class="keyword">this</span>)[DashboardViewModel::<span class="keyword">class</span>.java]
+}
+                        </code>
+                    </div>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ Multiple Unresolved References</h4>
+                    <p>After creating all files, several imports were not recognized:</p>
+                    <ul style="color: #888; margin-top: 10px; margin-left: 20px;">
+                        <li>WorkManager, PeriodicWorkRequestBuilder, Worker</li>
+                        <li>EncryptedSharedPreferences, MasterKey</li>
+                        <li>Gson</li>
+                        <li>R (resource references)</li>
+                    </ul>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Gradle Sync</h4>
+                    <p>The build succeeded but Android Studio hadn't indexed the dependencies. Running <strong>File → Sync Project with Gradle Files</strong> resolved all import errors.</p>
+                    <div class="info-box">
+                        <h4>💡 Lesson Learned</h4>
+                        <p>Always sync Gradle after adding new dependencies. If errors persist, use <strong>File → Invalidate Caches and Restart</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ Package Structure Confusion</h4>
+                    <p>When creating nested packages like <code>data.database</code>, Android Studio showed them as single combined packages instead of nested folders.</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Use Full Path</h4>
+                    <p>Instead of trying to create packages inside packages, we typed the full path when creating each package (e.g., <code>data.model</code>, <code>ui.dashboard</code>).</p>
+                </div>
+            </div>
+
+            <div class="info-box warning">
+                <h4>⚠️ Common Pitfalls to Avoid</h4>
+                <p>
+                    1. <strong>Forgetting to sync Gradle</strong> after adding dependencies<br>
+                    2. <strong>Using deprecated APIs</strong> like <code>by viewModels()</code> without proper KTX imports<br>
+                    3. <strong>Not deleting default MainActivity</strong> when creating custom entry points<br>
+                    4. <strong>Missing notification channel</strong> creation for Android 8.0+
+                </p>
+            </div>
+        </section>
+
+        <!-- Code Section -->
+        <section class="section" id="code">
+            <div class="section-header">
+                <div class="section-icon">💻</div>
+                <div>
+                    <h2 class="section-title">Key Code Components</h2>
+                    <p class="section-subtitle">Core implementation details</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📦 UserProfile Data Model</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">data class</span> <span class="function">UserProfile</span>(
+    <span class="keyword">val</span> name: String = <span class="string">""</span>,
+    <span class="keyword">val</span> age: Int = <span class="number">0</span>,
+    <span class="keyword">val</span> weight: Float = <span class="number">0f</span>,
+    <span class="keyword">val</span> bloodType: String = <span class="string">""</span>,
+    <span class="keyword">val</span> dailyWaterGoal: Int = <span class="number">8</span>,
+    <span class="keyword">val</span> currentWaterIntake: Int = <span class="number">0</span>,
+    <span class="keyword">val</span> lastResetDate: String = <span class="string">""</span>
+)
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 SecurityManager (Encryption Core)</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">object</span> <span class="function">SecurityManager</span> {
+
+    <span class="keyword">private fun</span> <span class="function">createEncryptedPrefs</span>(context: Context): SharedPreferences {
+        <span class="keyword">val</span> masterKey = MasterKey.<span class="function">Builder</span>(context)
+            .<span class="function">setKeyScheme</span>(MasterKey.KeyScheme.<span class="annotation">AES256_GCM</span>)
+            .<span class="function">build</span>()
+
+        <span class="keyword">return</span> EncryptedSharedPreferences.<span class="function">create</span>(
+            context,
+            <span class="string">"secure_health_prefs"</span>,
+            masterKey,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.<span class="annotation">AES256_SIV</span>,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.<span class="annotation">AES256_GCM</span>
+        )
+    }
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>⏰ HydrationReminderWorker (Background Tasks)</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">class</span> <span class="function">HydrationReminderWorker</span>(
+    context: Context,
+    params: WorkerParameters
+) : <span class="function">Worker</span>(context, params) {
+
+    <span class="keyword">override fun</span> <span class="function">doWork</span>(): Result {
+        <span class="function">showNotification</span>()
+        <span class="keyword">return</span> Result.<span class="function">success</span>()
+    }
+
+    <span class="keyword">private fun</span> <span class="function">showNotification</span>() {
+        <span class="keyword">val</span> notification = NotificationCompat.<span class="function">Builder</span>(applicationContext, CHANNEL_ID)
+            .<span class="function">setSmallIcon</span>(R.drawable.ic_water_drop)
+            .<span class="function">setContentTitle</span>(<span class="string">"💧 Time to Hydrate!"</span>)
+            .<span class="function">setContentText</span>(<span class="string">"Don't forget to drink water!"</span>)
+            .<span class="function">build</span>()
+        
+        notificationManager.<span class="function">notify</span>(NOTIFICATION_ID, notification)
+    }
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📁 Files Created</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Location</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>SecurityManager.kt</code></td>
+                            <td>core</td>
+                            <td>Encryption handler</td>
+                        </tr>
+                        <tr>
+                            <td><code>UserProfile.kt</code></td>
+                            <td>data.model</td>
+                            <td>Data model</td>
+                        </tr>
+                        <tr>
+                            <td><code>UserProfileManager.kt</code></td>
+                            <td>data.prefs</td>
+                            <td>Data persistence</td>
+                        </tr>
+                        <tr>
+                            <td><code>HydrationReminderWorker.kt</code></td>
+                            <td>service</td>
+                            <td>Background worker</td>
+                        </tr>
+                        <tr>
+                            <td><code>HydrationScheduler.kt</code></td>
+                            <td>service</td>
+                            <td>Work scheduler</td>
+                        </tr>
+                        <tr>
+                            <td><code>DashboardActivity.kt</code></td>
+                            <td>ui.dashboard</td>
+                            <td>Main screen</td>
+                        </tr>
+                        <tr>
+                            <td><code>DashboardViewModel.kt</code></td>
+                            <td>ui.dashboard</td>
+                            <td>UI logic</td>
+                        </tr>
+                        <tr>
+                            <td><code>ProfileActivity.kt</code></td>
+                            <td>ui.profile</td>
+                            <td>Profile editor</td>
+                        </tr>
+                        <tr>
+                            <td><code>MyApp.kt</code></td>
+                            <td>root</td>
+                            <td>Application class</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Conclusion Section -->
+        <section class="section" id="conclusion">
+            <div class="section-header">
+                <div class="section-icon">🏆</div>
+                <div>
+                    <h2 class="section-title">Conclusion</h2>
+                    <p class="section-subtitle">Project summary and key takeaways</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>✅ Requirements Completed</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Requirement</th>
+                            <th>Implementation</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>User Profile</td>
+                            <td>Name, Age, Weight, Blood Type fields with validation</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Encrypted Storage</td>
+                            <td>EncryptedSharedPreferences with AES-256</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Hydration Tracker</td>
+                            <td>Counter, progress bar, goal setting</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Background Service</td>
+                            <td>WorkManager with hourly reminders</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Visual Privacy</td>
+                            <td>Data masking with toggle visibility</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Component Lockdown</td>
+                            <td>android:exported="false"</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Screen Protection</td>
+                            <td>FLAG_SECURE on all activities</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-block">
+                <h3>🧠 Key Lessons Learned</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔐</div>
+                        <h4>Encryption at Rest</h4>
+                        <p>Using EncryptedSharedPreferences ensures data is unreadable even if device storage is compromised.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏗️</div>
+                        <h4>Clean Architecture</h4>
+                        <p>Separating security logic into a dedicated module keeps the codebase maintainable and secure.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⏰</div>
+                        <h4>WorkManager for Background</h4>
+                        <p>WorkManager provides reliable, battery-efficient background processing that survives app closure.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🙈</div>
+                        <h4>Defense in Depth</h4>
+                        <p>Multiple security layers (encryption + masking + FLAG_SECURE) provide comprehensive protection.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🎉</div>
+                <div class="shield-title">Project Successfully Completed!</div>
+                <div class="shield-subtitle">A secure, encrypted health tracking application</div>
+            </div>
+
+            <div class="info-box success">
+                <h4>📱 Demo Checklist</h4>
+                <p>✅ Dashboard with user stats displayed<br>
+                   ✅ Profile editing with validation<br>
+                   ✅ Hydration tracker with progress bar<br>
+                   ✅ Encrypted data in secure_health_prefs.xml<br>
+                   ✅ Sensitive data masked by default<br>
+                   ✅ Toggle visibility working<br>
+                   ✅ Background hydration reminders active</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="checkmark">🏥</div>
+            <h3>MyHealth Vault - Lab Completed</h3>
+            <p>Android Security Lab - Intermediate Level</p>
+            <p>EIDIA School, Université EUROMED de Fès</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">December 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Scroll to top of section
+            window.scrollTo({ top: 250, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

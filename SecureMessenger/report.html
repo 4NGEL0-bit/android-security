@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureMessenger Cloud - Android Security Lab Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #15092a;
+            min-height: 100vh;
+            color: #e4e4e4;
+            line-height: 1.7;
+        }
+        .particles { display: none !important; }
+        .gmi-topbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(16,8,30,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(167,139,250,.22)}
+        .gmi-topbar .mk{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#15092a;background:#a78bfa;font-size:12px}
+        .gmi-topbar .ti{display:flex;flex-direction:column;line-height:1.15}
+        .gmi-topbar .ti b{font-size:14px;color:#fff;font-weight:700}
+        .gmi-topbar .ti span{font-size:10.5px;color:#b3a6d6;letter-spacing:.6px;text-transform:uppercase}
+        .gmi-topbar .sp{flex:1}
+        .gmi-topbar .done{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#a78bfa;border:1px solid rgba(167,139,250,.45);border-radius:6px;padding:5px 11px;letter-spacing:.5px;white-space:nowrap}
+        .gmi-topbar a.idx{color:#ded5f3;text-decoration:none;font-size:12.5px;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:6px 12px;transition:.2s}
+        .gmi-topbar a.idx:hover{border-color:#a78bfa;color:#fff}
+        @media(max-width:640px){.gmi-topbar .done{display:none}}
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(167, 139, 250, 0.1);
+            border-radius: 50%;
+            animation: floatParticle 20s infinite;
+        }
+        
+        .particle:nth-child(1) { width: 80px; height: 80px; left: 5%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; left: 20%; animation-delay: 4s; }
+        .particle:nth-child(3) { width: 100px; height: 100px; left: 40%; animation-delay: 8s; }
+        .particle:nth-child(4) { width: 50px; height: 50px; left: 60%; animation-delay: 12s; }
+        .particle:nth-child(5) { width: 90px; height: 90px; left: 80%; animation-delay: 16s; }
+        .particle:nth-child(6) { width: 70px; height: 70px; left: 90%; animation-delay: 6s; }
+        
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 60px 20px;
+            margin-bottom: 40px;
+        }
+        
+        .header-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #A78BFA, #8B5CF6, #7C3AED);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 0 0 60px rgba(167, 139, 250, 0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 1.3em;
+            color: #888;
+            margin-bottom: 25px;
+        }
+        
+        .header .difficulty-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #A78BFA, #7C3AED);
+            border-radius: 20px;
+            color: #1a0a2e;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .header .author-badge {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 50px;
+            color: #A78BFA;
+            font-weight: 600;
+        }
+        
+        .header .date-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(167, 139, 250, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: 800;
+            color: #A78BFA;
+        }
+        
+        .stat-card .label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: rgba(26, 10, 46, 0.9);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+        }
+        
+        .nav-tab {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            color: #888;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(167, 139, 250, 0.1);
+            border-color: rgba(167, 139, 250, 0.3);
+            color: #A78BFA;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #A78BFA, #7C3AED);
+            color: #1a0a2e;
+            border-color: transparent;
+        }
+        
+        /* Section */
+        .section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #A78BFA, #7C3AED);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .section-subtitle {
+            color: #888;
+            font-size: 0.95em;
+        }
+        
+        /* Content Blocks */
+        .content-block {
+            margin-bottom: 30px;
+        }
+        
+        .content-block h3 {
+            color: #A78BFA;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .content-block p {
+            color: #b0b0b0;
+            margin-bottom: 15px;
+        }
+        
+        /* Code Block */
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .annotation { color: #A78BFA; }
+        .code-block .number { color: #79c0ff; }
+        
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            border-color: rgba(167, 139, 250, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .feature-card .feature-icon {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        
+        .feature-card p {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        /* Architecture Diagram */
+        .architecture-diagram {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .arch-layer {
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .arch-layer:last-child {
+            margin-bottom: 0;
+        }
+        
+        .arch-layer-title {
+            color: #A78BFA;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .arch-layer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .arch-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #b0b0b0;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background: rgba(167, 139, 250, 0.1);
+            border-left: 4px solid #A78BFA;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 25px;
+            margin: 20px 0;
+        }
+        
+        .info-box.security {
+            background: rgba(251, 191, 36, 0.1);
+            border-left-color: #FBBF24;
+        }
+        
+        .info-box.success {
+            background: rgba(34, 197, 94, 0.1);
+            border-left-color: #22C55E;
+        }
+        
+        .info-box.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: #EF4444;
+        }
+        
+        .info-box.warning {
+            background: rgba(251, 191, 36, 0.1);
+            border-left-color: #FBBF24;
+        }
+        
+        .info-box h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-box p {
+            color: #b0b0b0;
+            margin: 0;
+        }
+        
+        /* Table */
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .styled-table thead {
+            background: linear-gradient(135deg, #A78BFA, #7C3AED);
+        }
+        
+        .styled-table th {
+            color: #1a0a2e;
+            font-weight: 700;
+            padding: 15px 20px;
+            text-align: left;
+        }
+        
+        .styled-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #b0b0b0;
+        }
+        
+        .styled-table tbody tr {
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+        
+        .styled-table tbody tr:hover {
+            background: rgba(167, 139, 250, 0.05);
+        }
+        
+        .styled-table code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: #A78BFA;
+        }
+        
+        /* Security Shield */
+        .security-shield {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(124, 58, 237, 0.05));
+            border: 2px solid rgba(167, 139, 250, 0.3);
+            border-radius: 20px;
+            margin: 30px 0;
+        }
+        
+        .shield-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .shield-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #A78BFA;
+            margin-bottom: 10px;
+        }
+        
+        .shield-subtitle {
+            color: #888;
+        }
+        
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #b0b0b0;
+        }
+        
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+        
+        .checklist .check-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #A78BFA, #7C3AED);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a0a2e;
+            font-size: 0.8em;
+            flex-shrink: 0;
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .badge.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22C55E;
+        }
+        
+        .badge.security {
+            background: rgba(251, 191, 36, 0.2);
+            color: #FBBF24;
+        }
+        
+        .badge.info {
+            background: rgba(167, 139, 250, 0.2);
+            color: #A78BFA;
+        }
+        
+        .badge.danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #A78BFA, #7C3AED);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 25px;
+            width: 16px;
+            height: 16px;
+            background: #A78BFA;
+            border-radius: 50%;
+            border: 3px solid #1a0a2e;
+        }
+        
+        .timeline-item.error::before {
+            background: #EF4444;
+        }
+        
+        .timeline-item.success::before {
+            background: #22C55E;
+        }
+        
+        .timeline-item h4 {
+            color: #A78BFA;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-item.error h4 {
+            color: #EF4444;
+        }
+        
+        .timeline-item.success h4 {
+            color: #22C55E;
+        }
+        
+        .timeline-item p {
+            color: #888;
+            font-size: 0.95em;
+        }
+        
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 140px;
+        }
+        
+        .flow-step .step-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .flow-step .step-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .flow-step .step-desc {
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+        
+        .flow-arrow {
+            color: #A78BFA;
+            font-size: 1.5em;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 40px;
+        }
+        
+        .footer .checkmark {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .footer h3 {
+            color: #A78BFA;
+            margin-bottom: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .stats-dashboard { grid-template-columns: repeat(2, 1fr); }
+            .feature-grid { grid-template-columns: 1fr; }
+            .nav-tabs { border-radius: 20px; }
+            .nav-tab { padding: 10px 15px; font-size: 0.85em; }
+            .section { padding: 25px; }
+            .flow-diagram { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="gmi-topbar">
+  <div class="mk">GMI</div>
+  <div class="ti"><b>SecureMessenger</b><span>Android Security Lab Report</span></div>
+  <div class="sp"></div>
+  <div class="done">&#10004; REPORT COMPLETE — 03 JAN 2026</div>
+  <a class="idx" href="../index.html">&#8617; Index</a>
+</div>
+<div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-icon">🔐</div>
+            <div class="difficulty-badge">⭐⭐⭐ Advanced Level - Difficulty: 3/3</div>
+            <h1>SecureMessenger Cloud</h1>
+            <p class="subtitle">Zero-Trust Architecture - End-to-End Encrypted Chat</p>
+            <div class="author-badge">👤 G.M.I</div>
+            <div class="date-badge">📅 December 2024 | EIDIA School - Université EUROMED de Fès</div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-dashboard">
+            <div class="stat-card">
+                <div class="icon">📱</div>
+                <div class="number">1</div>
+                <div class="label">Secure Chat App</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🛡️</div>
+                <div class="number">5</div>
+                <div class="label">Security Features</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📁</div>
+                <div class="number">18</div>
+                <div class="label">Files Created</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🐛</div>
+                <div class="number">7</div>
+                <div class="label">Challenges Solved</div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <div class="nav-tab active" onclick="showSection('overview')">📋 Overview</div>
+            <div class="nav-tab" onclick="showSection('architecture')">🏗️ Architecture</div>
+            <div class="nav-tab" onclick="showSection('features')">⚙️ Features</div>
+            <div class="nav-tab" onclick="showSection('security')">🔒 Security</div>
+            <div class="nav-tab" onclick="showSection('firebase')">☁️ Firebase</div>
+            <div class="nav-tab" onclick="showSection('challenges')">🐛 Challenges</div>
+            <div class="nav-tab" onclick="showSection('code')">💻 Code</div>
+            <div class="nav-tab" onclick="showSection('conclusion')">🏆 Conclusion</div>
+        </nav>
+
+        <!-- Overview Section -->
+        <section class="section active" id="overview">
+            <div class="section-header">
+                <div class="section-icon">📋</div>
+                <div>
+                    <h2 class="section-title">Project Overview</h2>
+                    <p class="section-subtitle">Building a Zero-Trust encrypted chat application</p>
+                </div>
+            </div>
+            
+            <div class="content-block">
+                <p>This capstone project involved building a <strong>real-time cloud chat application</strong> with a <strong>Zero-Trust security model</strong>. While standard chat apps trust the server with user data, our app implements <strong>Client-Side Encryption</strong> so that messages are encrypted on the device before they ever touch the internet.</p>
+                
+                <p><strong>The Goal:</strong> Build a working chat app where the cloud provider (Firebase) sees nothing but encrypted gibberish, while the legitimate user sees plain text.</p>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🛡️</div>
+                <div class="shield-title">Zero-Trust Architecture</div>
+                <div class="shield-subtitle">Firebase sees encrypted gibberish - Only you see plain text</div>
+            </div>
+
+            <div class="content-block">
+                <h3>🎯 Project Goals</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-icon">🔐</div>
+                        <div class="step-title">Client Encryption</div>
+                        <div class="step-desc">AES-256-GCM</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">☁️</div>
+                        <div class="step-title">Firebase Cloud</div>
+                        <div class="step-desc">Sees Only Gibberish</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">👆</div>
+                        <div class="step-title">Biometric Auth</div>
+                        <div class="step-desc">Fingerprint/Face</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">💬</div>
+                        <div class="step-title">Real-time Chat</div>
+                        <div class="step-desc">Instant Sync</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📱 App Screens</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔑</div>
+                        <h4>Login & Signup</h4>
+                        <p>Firebase Authentication with email/password. Biometric verification on every app launch.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏠</div>
+                        <h4>Home Dashboard</h4>
+                        <p>List of active chats with encrypted message previews. FAB to start new conversations.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💬</div>
+                        <h4>Chat Interface</h4>
+                        <p>Real-time messaging with end-to-end encryption. Messages decrypted only on display.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👤</div>
+                        <h4>Profile & Settings</h4>
+                        <p>User profile management with SecureStorage (EncryptedSharedPreferences).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section class="section" id="architecture">
+            <div class="section-header">
+                <div class="section-icon">🏗️</div>
+                <div>
+                    <h2 class="section-title">Project Architecture</h2>
+                    <p class="section-subtitle">Clean separation of concerns with security isolation</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📁 Package Structure</h3>
+                <div class="architecture-diagram">
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🧠 core.security (The Brain)</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">CryptoManager.kt</div>
+                            <div class="arch-item">KeyStoreHelper.kt</div>
+                            <div class="arch-item">BiometricAuth.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🛠️ core.utils</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">RootDetector.kt</div>
+                            <div class="arch-item">Constants.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">💾 data.local</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">SecureStorage.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">☁️ data.remote</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">AuthHelper.kt</div>
+                            <div class="arch-item">ChatService.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">📦 data.model</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">User.kt</div>
+                            <div class="arch-item">Message.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🎨 ui.auth</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">LoginActivity.kt</div>
+                            <div class="arch-item">SignupActivity.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🏠 ui.home</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">HomeActivity.kt</div>
+                            <div class="arch-item">ProfileActivity.kt</div>
+                            <div class="arch-item">ChatsAdapter.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">💬 ui.chat</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">ChatActivity.kt</div>
+                            <div class="arch-item">MessagesAdapter.kt</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>💡 Why This Architecture?</h4>
+                <p>The security logic (Core) is completely isolated from UI. The UI simply calls <code>CryptoManager.encrypt(text)</code> without knowing how AES encryption works. This makes the code secure, maintainable, and testable.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>🔄 Data Flow - Zero Trust Model</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-icon">📝</div>
+                        <div class="step-title">Plain Text</div>
+                        <div class="step-desc">"Hello!"</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🔐</div>
+                        <div class="step-title">CryptoManager</div>
+                        <div class="step-desc">AES-256-GCM</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">☁️</div>
+                        <div class="step-title">Firebase</div>
+                        <div class="step-desc">"U2FsdGVk..."</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🔓</div>
+                        <div class="step-title">Decrypt</div>
+                        <div class="step-desc">"Hello!"</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="section" id="features">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <div>
+                    <h2 class="section-title">App Features</h2>
+                    <p class="section-subtitle">Complete functionality with security at every layer</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📱 Functional Requirements</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Screen</th>
+                            <th>Features</th>
+                            <th>Security</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge info">Login</span></td>
+                            <td>Email/Password authentication via Firebase</td>
+                            <td>Biometric verification required</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge info">Signup</span></td>
+                            <td>Create account with display name</td>
+                            <td>Encryption keys generated on signup</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge success">Home</span></td>
+                            <td>Chat list, FAB for new chat, Profile access</td>
+                            <td>FLAG_SECURE prevents screenshots</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge success">Chat</span></td>
+                            <td>Real-time messaging, sent/received bubbles</td>
+                            <td>E2E encryption, messages decrypted on display</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge security">Profile</span></td>
+                            <td>Edit display name, logout</td>
+                            <td>Data in EncryptedSharedPreferences</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-block">
+                <h3>✨ Key Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h4>Real-time Sync</h4>
+                        <p>Messages sync instantly between users using Firebase Firestore listeners.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h4>End-to-End Encryption</h4>
+                        <p>AES-256-GCM encryption. Plain text never leaves the device.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👆</div>
+                        <h4>Biometric Lock</h4>
+                        <p>Fingerprint/Face authentication required on every app launch.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔑</div>
+                        <h4>Hardware Keys</h4>
+                        <p>Encryption keys stored in Android Keystore (TEE hardware).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security Section -->
+        <section class="section" id="security">
+            <div class="section-header">
+                <div class="section-icon">🔒</div>
+                <div>
+                    <h2 class="section-title">Security Implementation</h2>
+                    <p class="section-subtitle">5 layers of defense in depth</p>
+                </div>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🛡️</div>
+                <div class="shield-title">5 Security Controls Implemented</div>
+                <div class="shield-subtitle">Zero-Trust + Defense in Depth</div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 A. Client-Side Encryption (CryptoManager)</h3>
+                <p>Plain text messages NEVER leave the phone. All encryption happens locally before sending to Firebase.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">object</span> <span class="function">CryptoManager</span> {
+    
+    <span class="keyword">fun</span> <span class="function">encrypt</span>(plainText: String): String? {
+        <span class="comment">// Get key from hardware Keystore</span>
+        <span class="keyword">val</span> secretKey = KeyStoreHelper.<span class="function">getOrCreateKey</span>()
+        
+        <span class="comment">// AES-256-GCM encryption</span>
+        <span class="keyword">val</span> cipher = Cipher.<span class="function">getInstance</span>(<span class="string">"AES/GCM/NoPadding"</span>)
+        cipher.<span class="function">init</span>(Cipher.ENCRYPT_MODE, secretKey)
+        
+        <span class="keyword">val</span> encryptedBytes = cipher.<span class="function">doFinal</span>(plainText.toByteArray())
+        <span class="keyword">return</span> Base64.<span class="function">encodeToString</span>(combined, Base64.NO_WRAP)
+    }
+}
+                    </code>
+                </div>
+
+                <div class="info-box security">
+                    <h4>🛡️ What This Protects Against</h4>
+                    <p>• Firebase cannot read your messages<br>
+                       • Man-in-the-middle attacks see only ciphertext<br>
+                       • Database breaches expose only encrypted gibberish</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 B. Hardware-Backed Keys (KeyStoreHelper)</h3>
+                <p>Encryption keys are stored in hardware (TEE) and NEVER leave the device's security chip.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">val</span> keySpec = KeyGenParameterSpec.<span class="function">Builder</span>(
+    <span class="string">"SecureMessengerKey"</span>,
+    KeyProperties.PURPOSE_ENCRYPT <span class="keyword">or</span> KeyProperties.PURPOSE_DECRYPT
+)
+    .<span class="function">setBlockModes</span>(KeyProperties.BLOCK_MODE_GCM)
+    .<span class="function">setEncryptionPaddings</span>(KeyProperties.ENCRYPTION_PADDING_NONE)
+    .<span class="function">setKeySize</span>(<span class="number">256</span>)
+    .<span class="function">build</span>()
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 C. Biometric Authentication (BiometricAuth)</h3>
+                <p>Even if logged into Firebase, users must verify identity with fingerprint/face on every launch.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">val</span> promptInfo = BiometricPrompt.PromptInfo.<span class="function">Builder</span>()
+    .<span class="function">setTitle</span>(<span class="string">"🔐 SecureMessenger"</span>)
+    .<span class="function">setSubtitle</span>(<span class="string">"Verify your identity to access messages"</span>)
+    .<span class="function">setNegativeButtonText</span>(<span class="string">"Cancel"</span>)
+    .<span class="function">build</span>()
+
+biometricPrompt.<span class="function">authenticate</span>(promptInfo)
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 D. Root Detection (RootDetector)</h3>
+                <p>Detects if device is rooted and warns user about security risks.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">fun</span> <span class="function">isDeviceRooted</span>(context: Context): Boolean {
+    <span class="keyword">val</span> checks = <span class="function">listOf</span>(
+        <span class="function">checkRootBinaries</span>(),      <span class="comment">// /system/bin/su</span>
+        <span class="function">checkRootPackages</span>(context), <span class="comment">// Magisk, SuperSU</span>
+        <span class="function">checkSuExists</span>(),           <span class="comment">// which su</span>
+        <span class="function">checkBuildTags</span>()           <span class="comment">// test-keys</span>
+    )
+    <span class="keyword">return</span> checks.<span class="function">any</span> { it }
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 E. Screen Protection (FLAG_SECURE)</h3>
+                <p>Prevents screenshots and hides content in Recent Apps switcher.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="comment">// Applied in ALL activities</span>
+window.<span class="function">setFlags</span>(
+    WindowManager.LayoutParams.<span class="annotation">FLAG_SECURE</span>,
+    WindowManager.LayoutParams.<span class="annotation">FLAG_SECURE</span>
+)
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>✅ Security Checklist</h3>
+                <ul class="checklist">
+                    <li><span class="check-icon">✓</span><span>AES-256-GCM client-side encryption</span></li>
+                    <li><span class="check-icon">✓</span><span>Hardware-backed keys (Android Keystore)</span></li>
+                    <li><span class="check-icon">✓</span><span>Biometric authentication on every launch</span></li>
+                    <li><span class="check-icon">✓</span><span>Root detection with warning dialog</span></li>
+                    <li><span class="check-icon">✓</span><span>FLAG_SECURE on all activities</span></li>
+                    <li><span class="check-icon">✓</span><span>EncryptedSharedPreferences for local data</span></li>
+                    <li><span class="check-icon">✓</span><span>android:exported="false" for internal activities</span></li>
+                    <li><span class="check-icon">✓</span><span>android:allowBackup="false" in manifest</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Firebase Section -->
+        <section class="section" id="firebase">
+            <div class="section-header">
+                <div class="section-icon">☁️</div>
+                <div>
+                    <h2 class="section-title">Firebase Integration</h2>
+                    <p class="section-subtitle">Cloud backend that sees only encrypted data</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔥 Firebase Services Used</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔑</div>
+                        <h4>Firebase Authentication</h4>
+                        <p>Email/Password sign-in. Manages user accounts securely.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🗄️</div>
+                        <h4>Cloud Firestore</h4>
+                        <p>Real-time NoSQL database. Stores ENCRYPTED messages only.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📊 Firestore Data Structure</h3>
+                <div class="code-block" data-lang="firestore">
+                    <code>
+📁 users
+   └── {userId}
+       ├── uid: "abc123"
+       ├── email: "user@email.com"
+       ├── displayName: "John"
+       └── isOnline: true
+
+📁 chats
+   └── {chatId}
+       ├── participants: ["user1", "user2"]
+       ├── lastMessage: <span class="string">"U2FsdGVkX1..."</span>  <span class="comment">← ENCRYPTED!</span>
+       └── 📁 messages
+           └── {messageId}
+               ├── senderId: "user1"
+               ├── content: <span class="string">"U2FsdGVkX19abc..."</span>  <span class="comment">← ENCRYPTED!</span>
+               └── timestamp: 1703123456789
+                    </code>
+                </div>
+            </div>
+
+            <div class="info-box success">
+                <h4>✅ Zero-Trust Proof</h4>
+                <p>When you view Firebase Console → Firestore → messages, you see:<br><br>
+                <code>content: "U2FsdGVkX19vbmx5IGVuY3J5cHRlZCBkYXRhIGhlcmU..."</code><br><br>
+                Firebase can NEVER read your messages! Only the app with the correct hardware key can decrypt.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>🔒 Firestore Security Rules</h3>
+                <div class="code-block" data-lang="rules">
+                    <code>
+rules_version = <span class="string">'2'</span>;
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    <span class="comment">// Users can only write their own profile</span>
+    match /users/{userId} {
+      allow read: <span class="keyword">if</span> request.auth != <span class="keyword">null</span>;
+      allow write: <span class="keyword">if</span> request.auth.uid == userId;
+    }
+    
+    <span class="comment">// Authenticated users can access chats</span>
+    match /chats/{chatId} {
+      allow read, write: <span class="keyword">if</span> request.auth != <span class="keyword">null</span>;
+    }
+  }
+}
+                    </code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Challenges Section -->
+        <section class="section" id="challenges">
+            <div class="section-header">
+                <div class="section-icon">🐛</div>
+                <div>
+                    <h2 class="section-title">Challenges & Solutions</h2>
+                    <p class="section-subtitle">Problems we faced and how we fixed them</p>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item error">
+                    <h4>❌ Package Name Mismatch</h4>
+                    <p>Created project as <code>com.student.securemessenger</code> but Firebase was registered with <code>com.student.securechat</code>. Build failed with "No matching client found".</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Re-register Firebase App</h4>
+                    <p>Added new Android app in Firebase Console with correct package name <code>com.student.securemessenger</code> and downloaded fresh <code>google-services.json</code>.</p>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ layout_maxWidth Not Found</h4>
+                    <p>CardView doesn't support <code>android:layout_maxWidth</code> attribute directly, causing resource linking error.</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Use ConstraintLayout Attribute</h4>
+                    <p>Changed to <code>app:layout_constraintWidth_max="280dp"</code> which is the correct way to limit width in ConstraintLayout.</p>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ Firestore Permission Denied</h4>
+                    <p>Sign up failed with "Permission denied" because Firestore rules were set to deny all access by default.</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Update Security Rules</h4>
+                    <p>Added proper Firestore rules allowing authenticated users to read/write to users and chats collections.</p>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ SecureStorage Redeclaration Error</h4>
+                    <p>41 errors in SecureStorage.kt due to code being pasted twice, causing duplicate declarations.</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Fresh Copy</h4>
+                    <p>Deleted all content and pasted a single clean copy of the file. Always replace entire content, not append.</p>
+                </div>
+            </div>
+
+            <div class="info-box warning">
+                <h4>⚠️ Key Lessons Learned</h4>
+                <p>
+                    1. <strong>Package names must match</strong> - Firebase, Gradle, and Manifest must all use same package<br>
+                    2. <strong>Firestore rules matter</strong> - Default rules deny everything, must configure properly<br>
+                    3. <strong>Replace, don't append</strong> - When pasting code, select all and replace to avoid duplicates<br>
+                    4. <strong>Clean + Rebuild</strong> - Fixes many phantom errors after code changes
+                </p>
+            </div>
+        </section>
+
+        <!-- Code Section -->
+        <section class="section" id="code">
+            <div class="section-header">
+                <div class="section-icon">💻</div>
+                <div>
+                    <h2 class="section-title">Key Code Components</h2>
+                    <p class="section-subtitle">Core implementation highlights</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 Encryption Flow (ChatService.kt)</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">suspend fun</span> <span class="function">sendMessage</span>(chatId: String, plainText: String): Result&lt;Message&gt; {
+    
+    <span class="comment">// 🔐 ENCRYPT before sending to Firebase!</span>
+    <span class="keyword">val</span> encryptedContent = CryptoManager.<span class="function">encrypt</span>(plainText)
+        ?: <span class="keyword">return</span> Result.<span class="function">failure</span>(Exception(<span class="string">"Encryption failed"</span>))
+    
+    <span class="comment">// Only encrypted data goes to cloud</span>
+    <span class="keyword">val</span> message = Message(
+        content = encryptedContent,  <span class="comment">// ⚠️ ENCRYPTED!</span>
+        senderId = currentUserId,
+        timestamp = System.<span class="function">currentTimeMillis</span>()
+    )
+    
+    firestore.collection(<span class="string">"chats"</span>)
+        .document(chatId)
+        .collection(<span class="string">"messages"</span>)
+        .add(message.toMap())
+    
+    <span class="keyword">return</span> Result.<span class="function">success</span>(message)
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔓 Decryption Flow</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">fun</span> <span class="function">listenToMessages</span>(chatId: String): Flow&lt;List&lt;Pair&lt;Message, String&gt;&gt;&gt; {
+    <span class="keyword">return</span> callbackFlow {
+        firestore.collection(<span class="string">"chats"</span>)
+            .document(chatId)
+            .collection(<span class="string">"messages"</span>)
+            .addSnapshotListener { snapshot, _ ->
+                
+                <span class="keyword">val</span> messages = snapshot.documents.map { doc ->
+                    <span class="keyword">val</span> message = Message.fromMap(doc.data)
+                    
+                    <span class="comment">// 🔓 DECRYPT for display</span>
+                    <span class="keyword">val</span> decrypted = CryptoManager.<span class="function">decrypt</span>(message.content)
+                        ?: <span class="string">"[Decryption failed]"</span>
+                    
+                    Pair(message, decrypted)
+                }
+                
+                trySend(messages)
+            }
+    }
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📁 Files Created</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Location</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>CryptoManager.kt</code></td>
+                            <td>core.security</td>
+                            <td>AES encryption/decryption</td>
+                        </tr>
+                        <tr>
+                            <td><code>KeyStoreHelper.kt</code></td>
+                            <td>core.security</td>
+                            <td>Hardware key management</td>
+                        </tr>
+                        <tr>
+                            <td><code>BiometricAuth.kt</code></td>
+                            <td>core.security</td>
+                            <td>Fingerprint/Face auth</td>
+                        </tr>
+                        <tr>
+                            <td><code>RootDetector.kt</code></td>
+                            <td>core.utils</td>
+                            <td>Root detection checks</td>
+                        </tr>
+                        <tr>
+                            <td><code>SecureStorage.kt</code></td>
+                            <td>data.local</td>
+                            <td>EncryptedSharedPreferences</td>
+                        </tr>
+                        <tr>
+                            <td><code>AuthHelper.kt</code></td>
+                            <td>data.remote</td>
+                            <td>Firebase Authentication</td>
+                        </tr>
+                        <tr>
+                            <td><code>ChatService.kt</code></td>
+                            <td>data.remote</td>
+                            <td>Firebase Firestore + Encryption</td>
+                        </tr>
+                        <tr>
+                            <td><code>LoginActivity.kt</code></td>
+                            <td>ui.auth</td>
+                            <td>Login screen</td>
+                        </tr>
+                        <tr>
+                            <td><code>ChatActivity.kt</code></td>
+                            <td>ui.chat</td>
+                            <td>Messaging screen</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Conclusion Section -->
+        <section class="section" id="conclusion">
+            <div class="section-header">
+                <div class="section-icon">🏆</div>
+                <div>
+                    <h2 class="section-title">Conclusion</h2>
+                    <p class="section-subtitle">Project summary and achievements</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>✅ Requirements Completed</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Requirement</th>
+                            <th>Implementation</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Client-Side Encryption</td>
+                            <td>CryptoManager with AES-256-GCM</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Hardware-Backed Keys</td>
+                            <td>Android Keystore (TEE)</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Biometric Lock</td>
+                            <td>BiometricPrompt on every launch</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Root Detection</td>
+                            <td>RootDetector with warning dialog</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Screenshot Protection</td>
+                            <td>FLAG_SECURE on all activities</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Real-time Chat</td>
+                            <td>Firebase Firestore listeners</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Secure Storage</td>
+                            <td>EncryptedSharedPreferences</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-block">
+                <h3>🧠 Key Lessons Learned</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔐</div>
+                        <h4>Zero-Trust Model</h4>
+                        <p>Never trust the server. Encrypt everything client-side before it leaves the device.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔑</div>
+                        <h4>Hardware Security</h4>
+                        <p>Android Keystore provides tamper-resistant key storage in dedicated hardware.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏗️</div>
+                        <h4>Layered Architecture</h4>
+                        <p>Isolating security logic from UI makes code secure and maintainable.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <h4>Defense in Depth</h4>
+                        <p>Multiple security layers ensure protection even if one layer is bypassed.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🎉</div>
+                <div class="shield-title">Project Successfully Completed!</div>
+                <div class="shield-subtitle">A Zero-Trust, End-to-End Encrypted Chat Application</div>
+            </div>
+
+            <div class="info-box success">
+                <h4>📱 Demo Checklist</h4>
+                <p>✅ App Launch → Biometric Prompt → Success<br>
+                   ✅ Account creation and login working<br>
+                   ✅ Real-time chat between users<br>
+                   ✅ Screenshot blocked (black screen)<br>
+                   ✅ Firebase Console shows encrypted gibberish<br>
+                   ✅ Root warning dialog (if applicable)</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="checkmark">🔐</div>
+            <h3>SecureMessenger Cloud - Lab Completed</h3>
+            <p>Android Security Lab - Advanced Level (3/3)</p>
+            <p>EIDIA School, Université EUROMED de Fès</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">December 2024</p>
+        </footer>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            window.scrollTo({ top: 250, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

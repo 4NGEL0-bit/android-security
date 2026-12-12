@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Notes Lite - Android Security Lab Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0c1c22;
+            min-height: 100vh;
+            color: #e4e4e4;
+            line-height: 1.7;
+        }
+        .particles { display: none !important; }
+        .gmi-topbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(8,20,24,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(64,224,208,.22)}
+        .gmi-topbar .mk{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#06201c;background:#40e0d0;font-size:12px}
+        .gmi-topbar .ti{display:flex;flex-direction:column;line-height:1.15}
+        .gmi-topbar .ti b{font-size:14px;color:#fff;font-weight:700}
+        .gmi-topbar .ti span{font-size:10.5px;color:#9fc4c0;letter-spacing:.6px;text-transform:uppercase}
+        .gmi-topbar .sp{flex:1}
+        .gmi-topbar .done{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#40e0d0;border:1px solid rgba(64,224,208,.45);border-radius:6px;padding:5px 11px;letter-spacing:.5px;white-space:nowrap}
+        .gmi-topbar a.idx{color:#d2efec;text-decoration:none;font-size:12.5px;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:6px 12px;transition:.2s}
+        .gmi-topbar a.idx:hover{border-color:#40e0d0;color:#fff}
+        @media(max-width:640px){.gmi-topbar .done{display:none}}
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(64, 224, 208, 0.1);
+            border-radius: 50%;
+            animation: floatParticle 20s infinite;
+        }
+        
+        .particle:nth-child(1) { width: 80px; height: 80px; left: 5%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; left: 20%; animation-delay: 4s; }
+        .particle:nth-child(3) { width: 100px; height: 100px; left: 40%; animation-delay: 8s; }
+        .particle:nth-child(4) { width: 50px; height: 50px; left: 60%; animation-delay: 12s; }
+        .particle:nth-child(5) { width: 90px; height: 90px; left: 80%; animation-delay: 16s; }
+        .particle:nth-child(6) { width: 70px; height: 70px; left: 90%; animation-delay: 6s; }
+        
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 60px 20px;
+            margin-bottom: 40px;
+        }
+        
+        .header-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #40E0D0, #48D1CC, #20B2AA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 0 0 60px rgba(64, 224, 208, 0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 1.3em;
+            color: #888;
+            margin-bottom: 25px;
+        }
+        
+        .header .difficulty-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #40E0D0, #20B2AA);
+            border-radius: 20px;
+            color: #0f2027;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .header .author-badge {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(64, 224, 208, 0.1);
+            border: 1px solid rgba(64, 224, 208, 0.3);
+            border-radius: 50px;
+            color: #40E0D0;
+            font-weight: 600;
+        }
+        
+        .header .date-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(64, 224, 208, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: 800;
+            color: #40E0D0;
+        }
+        
+        .stat-card .label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: rgba(15, 32, 39, 0.9);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+        }
+        
+        .nav-tab {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            color: #888;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(64, 224, 208, 0.1);
+            border-color: rgba(64, 224, 208, 0.3);
+            color: #40E0D0;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #40E0D0, #20B2AA);
+            color: #0f2027;
+            border-color: transparent;
+        }
+        
+        /* Section */
+        .section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #40E0D0, #20B2AA);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .section-subtitle {
+            color: #888;
+            font-size: 0.95em;
+        }
+        
+        /* Content Blocks */
+        .content-block {
+            margin-bottom: 30px;
+        }
+        
+        .content-block h3 {
+            color: #40E0D0;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .content-block p {
+            color: #b0b0b0;
+            margin-bottom: 15px;
+        }
+        
+        /* Code Block */
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .annotation { color: #40E0D0; }
+        .code-block .number { color: #79c0ff; }
+        
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            border-color: rgba(64, 224, 208, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .feature-card .feature-icon {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        
+        .feature-card p {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        /* Architecture Diagram */
+        .architecture-diagram {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .arch-layer {
+            background: rgba(64, 224, 208, 0.1);
+            border: 1px solid rgba(64, 224, 208, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .arch-layer:last-child {
+            margin-bottom: 0;
+        }
+        
+        .arch-layer-title {
+            color: #40E0D0;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .arch-layer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .arch-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #b0b0b0;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background: rgba(64, 224, 208, 0.1);
+            border-left: 4px solid #40E0D0;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 25px;
+            margin: 20px 0;
+        }
+        
+        .info-box.security {
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #FFC107;
+        }
+        
+        .info-box.success {
+            background: rgba(40, 167, 69, 0.1);
+            border-left-color: #28a745;
+        }
+        
+        .info-box.danger {
+            background: rgba(220, 53, 69, 0.1);
+            border-left-color: #dc3545;
+        }
+        
+        .info-box.warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #FFC107;
+        }
+        
+        .info-box h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-box p {
+            color: #b0b0b0;
+            margin: 0;
+        }
+        
+        /* Table */
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .styled-table thead {
+            background: linear-gradient(135deg, #40E0D0, #20B2AA);
+        }
+        
+        .styled-table th {
+            color: #0f2027;
+            font-weight: 700;
+            padding: 15px 20px;
+            text-align: left;
+        }
+        
+        .styled-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #b0b0b0;
+        }
+        
+        .styled-table tbody tr {
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+        
+        .styled-table tbody tr:hover {
+            background: rgba(64, 224, 208, 0.05);
+        }
+        
+        .styled-table code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: #40E0D0;
+        }
+        
+        /* Security Shield */
+        .security-shield {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(64, 224, 208, 0.1), rgba(32, 178, 170, 0.05));
+            border: 2px solid rgba(64, 224, 208, 0.3);
+            border-radius: 20px;
+            margin: 30px 0;
+        }
+        
+        .shield-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .shield-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #40E0D0;
+            margin-bottom: 10px;
+        }
+        
+        .shield-subtitle {
+            color: #888;
+        }
+        
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #b0b0b0;
+        }
+        
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+        
+        .checklist .check-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #40E0D0, #20B2AA);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f2027;
+            font-size: 0.8em;
+            flex-shrink: 0;
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .badge.success {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        
+        .badge.security {
+            background: rgba(255, 193, 7, 0.2);
+            color: #FFC107;
+        }
+        
+        .badge.info {
+            background: rgba(64, 224, 208, 0.2);
+            color: #40E0D0;
+        }
+        
+        .badge.danger {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #40E0D0, #20B2AA);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 25px;
+            width: 16px;
+            height: 16px;
+            background: #40E0D0;
+            border-radius: 50%;
+            border: 3px solid #0f2027;
+        }
+        
+        .timeline-item.error::before {
+            background: #dc3545;
+        }
+        
+        .timeline-item.success::before {
+            background: #28a745;
+        }
+        
+        .timeline-item h4 {
+            color: #40E0D0;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-item.error h4 {
+            color: #dc3545;
+        }
+        
+        .timeline-item.success h4 {
+            color: #28a745;
+        }
+        
+        .timeline-item p {
+            color: #888;
+            font-size: 0.95em;
+        }
+        
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 140px;
+        }
+        
+        .flow-step .step-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .flow-step .step-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .flow-step .step-desc {
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+        
+        .flow-arrow {
+            color: #40E0D0;
+            font-size: 1.5em;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 40px;
+        }
+        
+        .footer .checkmark {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .footer h3 {
+            color: #40E0D0;
+            margin-bottom: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .stats-dashboard { grid-template-columns: repeat(2, 1fr); }
+            .feature-grid { grid-template-columns: 1fr; }
+            .nav-tabs { border-radius: 20px; }
+            .nav-tab { padding: 10px 15px; font-size: 0.85em; }
+            .section { padding: 25px; }
+            .flow-diagram { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="gmi-topbar">
+  <div class="mk">GMI</div>
+  <div class="ti"><b>Secure Notes Lite</b><span>Android Security Lab Report</span></div>
+  <div class="sp"></div>
+  <div class="done">&#10004; REPORT COMPLETE — 03 JAN 2026</div>
+  <a class="idx" href="../index.html">&#8617; Index</a>
+</div>
+<div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-icon">🔐</div>
+            <div class="difficulty-badge">⭐ Basic Level - Difficulty: 1/3</div>
+            <h1>Secure Notes Lite</h1>
+            <p class="subtitle">Android Security Lab - Building a Secure Note-Taking App</p>
+            <div class="author-badge">👤 G.M.I</div>
+            <div class="date-badge">📅 December 2025 | EIDIA School - Université EUROMED de Fès</div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-dashboard">
+            <div class="stat-card">
+                <div class="icon">📱</div>
+                <div class="number">1</div>
+                <div class="label">Secure App Built</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🛡️</div>
+                <div class="number">4</div>
+                <div class="label">Security Features</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📁</div>
+                <div class="number">9</div>
+                <div class="label">Files Created</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🐛</div>
+                <div class="number">4</div>
+                <div class="label">Challenges Solved</div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <div class="nav-tab active" onclick="showSection('overview')">📋 Overview</div>
+            <div class="nav-tab" onclick="showSection('architecture')">🏗️ Architecture</div>
+            <div class="nav-tab" onclick="showSection('features')">⚙️ Features</div>
+            <div class="nav-tab" onclick="showSection('security')">🔒 Security</div>
+            <div class="nav-tab" onclick="showSection('challenges')">🐛 Challenges</div>
+            <div class="nav-tab" onclick="showSection('code')">💻 Code</div>
+            <div class="nav-tab" onclick="showSection('conclusion')">🏆 Conclusion</div>
+        </nav>
+
+        <!-- Overview Section -->
+        <section class="section active" id="overview">
+            <div class="section-header">
+                <div class="section-icon">📋</div>
+                <div>
+                    <h2 class="section-title">Project Overview</h2>
+                    <p class="section-subtitle">Building a secure note-taking application</p>
+                </div>
+            </div>
+            
+            <div class="content-block">
+                <p>This project involved building a fully functional note-taking application with a primary focus on applying <strong>fundamental security hygiene</strong>. The app demonstrates how to organize code cleanly, protect data at the UI level, and properly configure the Android Manifest to prevent data leakage.</p>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🛡️</div>
+                <div class="shield-title">Security-First Development</div>
+                <div class="shield-subtitle">Built with privacy and data protection in mind</div>
+            </div>
+
+            <div class="content-block">
+                <h3>🎯 Project Goals</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-icon">📝</div>
+                        <div class="step-title">CRUD Operations</div>
+                        <div class="step-desc">Create, Read, Update, Delete</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">💾</div>
+                        <div class="step-title">Room Database</div>
+                        <div class="step-desc">Persistent Storage</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🔐</div>
+                        <div class="step-title">Security Controls</div>
+                        <div class="step-desc">Data Protection</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="step-icon">✨</div>
+                        <div class="step-title">Clean UI</div>
+                        <div class="step-desc">Material Design</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📱 App Screens</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🏠</div>
+                        <h4>Home Dashboard</h4>
+                        <p>RecyclerView displaying all saved notes with search functionality and a floating action button to create new notes.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">✏️</div>
+                        <h4>Note Editor</h4>
+                        <p>Clean interface for creating and editing notes with title, content fields, and automatic timestamp tracking.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section class="section" id="architecture">
+            <div class="section-header">
+                <div class="section-icon">🏗️</div>
+                <div>
+                    <h2 class="section-title">Project Architecture</h2>
+                    <p class="section-subtitle">Clean, organized, and maintainable code structure</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📁 Package Structure</h3>
+                <div class="architecture-diagram">
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">📦 com.student.securenotes</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">MyApp.kt</div>
+                            <div class="arch-item">NotesRepository.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">💾 data.database</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">Note.kt</div>
+                            <div class="arch-item">NoteDao.kt</div>
+                            <div class="arch-item">NoteDatabase.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🎨 ui.home</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">HomeActivity.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">✏️ ui.editor</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">EditorActivity.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🔌 ui.adapters</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">NotesAdapter.kt</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title">🛠️ utils</div>
+                        <div class="arch-layer-content">
+                            <div class="arch-item">InputValidator.kt</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>💡 Why This Architecture?</h4>
+                <p>Separating concerns into layers (UI, Repository, Database) makes the code easier to maintain, test, and modify. Each component has a single responsibility.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>🔄 Data Flow</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-icon">👆</div>
+                        <div class="step-title">UI Layer</div>
+                        <div class="step-desc">Activities</div>
+                    </div>
+                    <div class="flow-arrow">↔</div>
+                    <div class="flow-step">
+                        <div class="step-icon">📋</div>
+                        <div class="step-title">Repository</div>
+                        <div class="step-desc">Data Manager</div>
+                    </div>
+                    <div class="flow-arrow">↔</div>
+                    <div class="flow-step">
+                        <div class="step-icon">🗄️</div>
+                        <div class="step-title">DAO</div>
+                        <div class="step-desc">SQL Queries</div>
+                    </div>
+                    <div class="flow-arrow">↔</div>
+                    <div class="flow-step">
+                        <div class="step-icon">💾</div>
+                        <div class="step-title">Room DB</div>
+                        <div class="step-desc">SQLite</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="section" id="features">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <div>
+                    <h2 class="section-title">App Features</h2>
+                    <p class="section-subtitle">Complete functionality with security in mind</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📝 CRUD Operations</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Operation</th>
+                            <th>Description</th>
+                            <th>Implementation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge success">Create</span></td>
+                            <td>Add new notes with title and content</td>
+                            <td><code>insertNote()</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge info">Read</span></td>
+                            <td>View all notes in a scrollable list</td>
+                            <td><code>getAllNotes()</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge security">Update</span></td>
+                            <td>Edit existing notes with timestamp</td>
+                            <td><code>updateNote()</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge success">Delete</span></td>
+                            <td>Remove notes with long-press gesture</td>
+                            <td><code>deleteNote()</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-block">
+                <h3>✨ User Interface Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <h4>Search Functionality</h4>
+                        <p>Real-time search through note titles and content using a clean SearchView widget.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📋</div>
+                        <h4>Empty State</h4>
+                        <p>Friendly message displayed when no notes exist, guiding users to create their first note.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h4>Material Design</h4>
+                        <p>CardView items, FAB button, and smooth animations following Material Design guidelines.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🕐</div>
+                        <h4>Timestamps</h4>
+                        <p>Each note shows last edited date/time, automatically updated on every save.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>💾 Data Persistence</h3>
+                <div class="info-box success">
+                    <h4>✅ Room Database</h4>
+                    <p>All notes are stored locally using Android Room Database, ensuring data persists across app restarts. The database uses a singleton pattern to prevent multiple instances.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security Section -->
+        <section class="section" id="security">
+            <div class="section-header">
+                <div class="section-icon">🔒</div>
+                <div>
+                    <h2 class="section-title">Security Implementation</h2>
+                    <p class="section-subtitle">Protecting user data from leakage</p>
+                </div>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🛡️</div>
+                <div class="shield-title">4 Security Controls Implemented</div>
+                <div class="shield-subtitle">Defense in depth approach</div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 A. Screen & Background Protection</h3>
+                <p>Prevents sensitive data from being captured via screenshots or visible in the Recent Apps switcher.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="comment">// 🔒 SECURITY: Prevent screenshots and hide from recent apps</span>
+window.<span class="function">setFlags</span>(
+    WindowManager.LayoutParams.<span class="annotation">FLAG_SECURE</span>,
+    WindowManager.LayoutParams.<span class="annotation">FLAG_SECURE</span>
+)
+                    </code>
+                </div>
+
+                <div class="info-box security">
+                    <h4>🛡️ What This Protects Against</h4>
+                    <p>• Screenshots within the app show black screen<br>
+                       • App appears blank/black in Recent Apps switcher<br>
+                       • Screen recording will not capture app content</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 B. Component Hardening (Manifest)</h3>
+                <p>Ensures activities cannot be launched by external malicious apps.</p>
+                
+                <div class="code-block" data-lang="xml">
+                    <code>
+<span class="comment">&lt;!-- 🔒 Home Activity - Main Entry Point --&gt;</span>
+&lt;activity
+    android:name=".ui.home.HomeActivity"
+    android:exported="<span class="string">true</span>"&gt;  <span class="comment">&lt;!-- Only launcher can open --&gt;</span>
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+
+<span class="comment">&lt;!-- 🔒 Editor Activity - PRIVATE --&gt;</span>
+&lt;activity
+    android:name=".ui.editor.EditorActivity"
+    android:exported="<span class="annotation">false</span>" /&gt;  <span class="comment">&lt;!-- Cannot be opened by other apps! --&gt;</span>
+                    </code>
+                </div>
+
+                <div class="info-box security">
+                    <h4>🛡️ What This Protects Against</h4>
+                    <p>• Malicious apps cannot force-launch EditorActivity<br>
+                       • Prevents unauthorized access to note editing<br>
+                       • Only your app can navigate to internal activities</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 C. Input Validation (Defensive Coding)</h3>
+                <p>Validates and sanitizes all user input before processing.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">object</span> <span class="function">InputValidator</span> {
+    
+    <span class="keyword">fun</span> <span class="function">validateNote</span>(title: String?, content: String?): ValidationResult {
+        <span class="keyword">return when</span> {
+            title.<span class="function">isNullOrBlank</span>() -> 
+                ValidationResult.<span class="function">Error</span>(<span class="string">"Title cannot be empty"</span>)
+            title.<span class="function">trim</span>().length < <span class="number">1</span> -> 
+                ValidationResult.<span class="function">Error</span>(<span class="string">"Title is too short"</span>)
+            <span class="keyword">else</span> -> ValidationResult.Success
+        }
+    }
+    
+    <span class="keyword">fun</span> <span class="function">sanitizeTitle</span>(title: String): String {
+        <span class="keyword">return</span> title.<span class="function">trim</span>()  <span class="comment">// Remove whitespace</span>
+    }
+}
+                    </code>
+                </div>
+
+                <div class="info-box security">
+                    <h4>🛡️ What This Protects Against</h4>
+                    <p>• Empty notes cannot be saved<br>
+                       • Whitespace-only titles are rejected<br>
+                       • Input is sanitized before database insertion</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🔐 D. Safe Navigation (Explicit Intents)</h3>
+                <p>Uses explicit intents to prevent interception by malicious apps.</p>
+                
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="keyword">private fun</span> <span class="function">openEditor</span>(noteId: Int?) {
+    <span class="comment">// 🔒 SECURITY: Using explicit intent only</span>
+    <span class="keyword">val</span> intent = <span class="function">Intent</span>(<span class="keyword">this</span>, EditorActivity::<span class="keyword">class</span>.java)
+    noteId?.<span class="function">let</span> {
+        intent.<span class="function">putExtra</span>(<span class="string">"NOTE_ID"</span>, it)
+    }
+    <span class="function">startActivity</span>(intent)
+}
+                    </code>
+                </div>
+
+                <div class="info-box security">
+                    <h4>🛡️ What This Protects Against</h4>
+                    <p>• No implicit intents that could be intercepted<br>
+                       • Direct navigation to specific activities only<br>
+                       • Other apps cannot hijack the intent</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>✅ Security Checklist</h3>
+                <ul class="checklist">
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>FLAG_SECURE enabled on all activities</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>EditorActivity set to android:exported="false"</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>Input validation before saving notes</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>Whitespace trimming on all inputs</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>Explicit intents for all navigation</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span>android:allowBackup="false" in manifest</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Challenges Section -->
+        <section class="section" id="challenges">
+            <div class="section-header">
+                <div class="section-icon">🐛</div>
+                <div>
+                    <h2 class="section-title">Challenges & Solutions</h2>
+                    <p class="section-subtitle">Problems we faced and how we fixed them</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <p>During the development of this project, we encountered several technical challenges. Here's a timeline of the issues and their solutions:</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item error">
+                    <h4>❌ Two build.gradle.kts Files Confusion</h4>
+                    <p>When trying to add dependencies, there were two <code>build.gradle.kts</code> files in the project, causing confusion about which one to edit.</p>
+                    <div class="code-block" data-lang="structure">
+                        <code>
+Gradle Scripts
+  ├── build.gradle.kts (Project: SecureNotesLite)  <span class="comment">← Wrong file</span>
+  └── build.gradle.kts (Module :app)               <span class="comment">← Correct file!</span>
+                        </code>
+                    </div>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Edit Module :app File</h4>
+                    <p>Android projects always have two gradle files. The <strong>Module :app</strong> file is where we add app dependencies. The <strong>Project</strong> file controls build plugins and repositories.</p>
+                    <div class="info-box">
+                        <h4>💡 Lesson Learned</h4>
+                        <p>Always look for <code>(Module :app)</code> in the filename when adding dependencies!</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ kapt Plugin Error (Line 53)</h4>
+                    <p>Using the <code>kotlin-kapt</code> plugin for Room database annotation processing caused build errors.</p>
+                    <div class="code-block" data-lang="error">
+                        <code>
+<span class="comment">// This caused the error in build.gradle.kts:</span>
+id(<span class="string">"kotlin-kapt"</span>)
+...
+<span class="function">kapt</span>(<span class="string">"androidx.room:room-compiler:2.6.1"</span>)
+                        </code>
+                    </div>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Switch to KSP</h4>
+                    <p>Replaced the deprecated <code>kapt</code> with <code>KSP</code> (Kotlin Symbol Processing), which is faster and more modern.</p>
+                    <div class="code-block" data-lang="kotlin">
+                        <code>
+<span class="comment">// Fixed version:</span>
+id(<span class="string">"com.google.devtools.ksp"</span>) version <span class="string">"2.0.21-1.0.27"</span>
+...
+<span class="function">ksp</span>(<span class="string">"androidx.room:room-compiler:2.6.1"</span>)
+                        </code>
+                    </div>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ Package Creation Confusion</h4>
+                    <p>When creating nested packages like <code>data.database</code>, Android Studio showed them as combined single packages instead of nested folders. Wasn't sure if packages should be Kotlin Class or something else.</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Use Full Path</h4>
+                    <p>Packages are <strong>folders</strong>, not files. Select <strong>New → Package</strong> (not Class). Type the full path like <code>data.database</code> and Android Studio creates the nested structure automatically.</p>
+                    <div class="code-block" data-lang="steps">
+                        <code>
+Right-click com.student.securenotes → New → Package → Type: <span class="string">data.database</span>
+Right-click com.student.securenotes → New → Package → Type: <span class="string">ui.home</span>
+Right-click com.student.securenotes → New → Package → Type: <span class="string">ui.editor</span>
+                        </code>
+                    </div>
+                </div>
+
+                <div class="timeline-item error">
+                    <h4>❌ NotesRepository Package Location</h4>
+                    <p>Couldn't create <code>NotesRepository.kt</code> in the <code>data</code> package because it was merged with <code>data.database</code> as a single combined package.</p>
+                </div>
+
+                <div class="timeline-item success">
+                    <h4>✅ Solution: Place in Root Package</h4>
+                    <p>Created <code>NotesRepository.kt</code> in the root <code>com.student.securenotes</code> package instead, and adjusted the package declaration accordingly.</p>
+                    <div class="code-block" data-lang="kotlin">
+                        <code>
+<span class="keyword">package</span> com.student.securenotes  <span class="comment">// Root package</span>
+
+<span class="keyword">class</span> <span class="function">NotesRepository</span>(...) { ... }
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box warning">
+                <h4>⚠️ Common Pitfalls to Avoid</h4>
+                <p>
+                    1. <strong>Wrong gradle file</strong> - Always edit <code>build.gradle.kts (Module :app)</code><br>
+                    2. <strong>Using kapt</strong> - Use KSP instead for better performance<br>
+                    3. <strong>Packages vs Classes</strong> - Packages are folders, not code files<br>
+                    4. <strong>Nested packages</strong> - Type full path like <code>ui.home</code> when creating
+                </p>
+            </div>
+
+            <div class="content-block">
+                <h3>🔧 Development Tips</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔄</div>
+                        <h4>Sync Gradle Often</h4>
+                        <p>After adding dependencies, always click "Sync Now" to download and index new libraries.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🗑️</div>
+                        <h4>Invalidate Caches</h4>
+                        <p>If imports aren't recognized, use File → Invalidate Caches and Restart.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📦</div>
+                        <h4>Check Package Names</h4>
+                        <p>Ensure package declarations in code match the actual folder structure.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔨</div>
+                        <h4>Rebuild Project</h4>
+                        <p>Use Build → Rebuild Project to clear cached errors and regenerate code.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Code Section -->
+        <section class="section" id="code">
+            <div class="section-header">
+                <div class="section-icon">💻</div>
+                <div>
+                    <h2 class="section-title">Key Code Components</h2>
+                    <p class="section-subtitle">Core implementation details</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📦 Note Entity (Data Model)</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="annotation">@Entity</span>(tableName = <span class="string">"notes"</span>)
+<span class="keyword">data class</span> <span class="function">Note</span>(
+    <span class="annotation">@PrimaryKey</span>(autoGenerate = <span class="keyword">true</span>)
+    <span class="keyword">val</span> id: Int = <span class="number">0</span>,
+    <span class="keyword">val</span> title: String,
+    <span class="keyword">val</span> content: String,
+    <span class="keyword">val</span> lastEdited: Long = System.<span class="function">currentTimeMillis</span>()
+)
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🗄️ Data Access Object (DAO)</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="annotation">@Dao</span>
+<span class="keyword">interface</span> <span class="function">NoteDao</span> {
+    
+    <span class="annotation">@Query</span>(<span class="string">"SELECT * FROM notes ORDER BY lastEdited DESC"</span>)
+    <span class="keyword">fun</span> <span class="function">getAllNotes</span>(): Flow&lt;List&lt;Note&gt;&gt;
+    
+    <span class="annotation">@Query</span>(<span class="string">"SELECT * FROM notes WHERE title LIKE '%' || :query || '%'"</span>)
+    <span class="keyword">fun</span> <span class="function">searchNotes</span>(query: String): Flow&lt;List&lt;Note&gt;&gt;
+    
+    <span class="annotation">@Insert</span>
+    <span class="keyword">suspend fun</span> <span class="function">insertNote</span>(note: Note): Long
+    
+    <span class="annotation">@Delete</span>
+    <span class="keyword">suspend fun</span> <span class="function">deleteNote</span>(note: Note)
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>🏛️ Database Singleton</h3>
+                <div class="code-block" data-lang="kotlin">
+                    <code>
+<span class="annotation">@Database</span>(entities = [Note::<span class="keyword">class</span>], version = <span class="number">1</span>)
+<span class="keyword">abstract class</span> <span class="function">NoteDatabase</span> : RoomDatabase() {
+    
+    <span class="keyword">abstract fun</span> <span class="function">noteDao</span>(): NoteDao
+    
+    <span class="keyword">companion object</span> {
+        <span class="annotation">@Volatile</span>
+        <span class="keyword">private var</span> INSTANCE: NoteDatabase? = <span class="keyword">null</span>
+        
+        <span class="keyword">fun</span> <span class="function">getDatabase</span>(context: Context): NoteDatabase {
+            <span class="keyword">return</span> INSTANCE ?: <span class="keyword">synchronized</span>(<span class="keyword">this</span>) {
+                Room.<span class="function">databaseBuilder</span>(
+                    context.applicationContext,
+                    NoteDatabase::<span class="keyword">class</span>.java,
+                    <span class="string">"notes_database"</span>
+                ).<span class="function">build</span>()
+            }
+        }
+    }
+}
+                    </code>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>📁 Files Created</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Location</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Note.kt</code></td>
+                            <td>data.database</td>
+                            <td>Data model entity</td>
+                        </tr>
+                        <tr>
+                            <td><code>NoteDao.kt</code></td>
+                            <td>data.database</td>
+                            <td>SQL query interface</td>
+                        </tr>
+                        <tr>
+                            <td><code>NoteDatabase.kt</code></td>
+                            <td>data.database</td>
+                            <td>Room database class</td>
+                        </tr>
+                        <tr>
+                            <td><code>NotesRepository.kt</code></td>
+                            <td>root package</td>
+                            <td>Data operations manager</td>
+                        </tr>
+                        <tr>
+                            <td><code>InputValidator.kt</code></td>
+                            <td>utils</td>
+                            <td>Input validation logic</td>
+                        </tr>
+                        <tr>
+                            <td><code>MyApp.kt</code></td>
+                            <td>root package</td>
+                            <td>Application class</td>
+                        </tr>
+                        <tr>
+                            <td><code>HomeActivity.kt</code></td>
+                            <td>ui.home</td>
+                            <td>Main dashboard</td>
+                        </tr>
+                        <tr>
+                            <td><code>EditorActivity.kt</code></td>
+                            <td>ui.editor</td>
+                            <td>Note editor screen</td>
+                        </tr>
+                        <tr>
+                            <td><code>NotesAdapter.kt</code></td>
+                            <td>ui.adapters</td>
+                            <td>RecyclerView adapter</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Conclusion Section -->
+        <section class="section" id="conclusion">
+            <div class="section-header">
+                <div class="section-icon">🏆</div>
+                <div>
+                    <h2 class="section-title">Conclusion</h2>
+                    <p class="section-subtitle">Project summary and lessons learned</p>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>✅ Requirements Completed</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Requirement</th>
+                            <th>Implementation</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CRUD Operations</td>
+                            <td>Room Database with Repository pattern</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Screenshot Protection</td>
+                            <td>FLAG_SECURE on all activities</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Recent Apps Protection</td>
+                            <td>FLAG_SECURE hides content</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Component Hardening</td>
+                            <td>android:exported="false"</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Input Validation</td>
+                            <td>InputValidator utility class</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Safe Navigation</td>
+                            <td>Explicit intents only</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                        <tr>
+                            <td>Search Functionality</td>
+                            <td>SearchView with real-time filtering</td>
+                            <td><span class="badge success">✅ Complete</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-block">
+                <h3>🧠 Key Lessons Learned</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🏗️</div>
+                        <h4>Clean Architecture</h4>
+                        <p>Separating UI, data, and utility layers makes code maintainable and testable.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h4>Security by Design</h4>
+                        <p>Security should be built in from the start, not added as an afterthought.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <h4>Defense in Depth</h4>
+                        <p>Multiple security layers provide better protection than a single control.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">✅</div>
+                        <h4>Input Validation</h4>
+                        <p>Never trust user input - always validate and sanitize before processing.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-shield">
+                <div class="shield-icon">🎉</div>
+                <div class="shield-title">Project Successfully Completed!</div>
+                <div class="shield-subtitle">A secure, functional note-taking application</div>
+            </div>
+
+            <div class="info-box success">
+                <h4>📱 Demo Checklist</h4>
+                <p>✅ Create, edit, and delete notes demonstrated<br>
+                   ✅ Search functionality working<br>
+                   ✅ Screenshot attempt shows black screen<br>
+                   ✅ Recent Apps shows hidden/black content<br>
+                   ✅ Empty title validation prevents save</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="checkmark">🔐</div>
+            <h3>Secure Notes Lite - Lab Completed</h3>
+            <p>Android Security Lab - Basic Level</p>
+            <p>EIDIA School, Université EUROMED de Fès</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">December 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Scroll to top of section
+            window.scrollTo({ top: 250, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
