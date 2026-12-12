@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+build/
+captures/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.kotlin/
+
+# Local, machine-specific SDK configuration
+local.properties
+
+# Secrets — never commit the real Firebase config
+google-services.json
+
+# OS
+.DS_Store
+Thumbs.db
